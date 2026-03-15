@@ -11,7 +11,7 @@ import {
   ListInterfacesByCategoryInput,
   ListInterfacesByCategorySchema
 } from "./schemas.js";
-import { getBaseUrl, getDefaultToken } from "./constants.js";
+import { getBaseUrl, getDefaultToken, getTokenMap } from "./constants.js";
 import { makeYapiRequest } from "./services/yapi.js";
 import {
   formatCategoriesMarkdown,
@@ -33,11 +33,26 @@ const server = new McpServer({
   version: "1.0.0"
 });
 
-function resolveToken(inputToken?: string): string {
-  const token = inputToken ?? getDefaultToken();
+function resolveToken(inputToken?: string, projectKey?: string): string {
+  if (inputToken) {
+    return inputToken;
+  }
+
+  if (projectKey) {
+    const map = getTokenMap();
+    const mapped = map[projectKey];
+    if (!mapped) {
+      throw new Error(
+        `Unknown project_key '${projectKey}'. Check YAPI_TOKENS mapping.`
+      );
+    }
+    return mapped;
+  }
+
+  const token = getDefaultToken();
   if (!token) {
     throw new Error(
-      "YApi token is required. Provide 'token' or set YAPI_TOKEN env var."
+      "YApi token is required. Provide 'token', 'project_key', or set YAPI_TOKEN."
     );
   }
   return token;
@@ -74,6 +89,7 @@ server.registerTool(
 
 参数：
   - token (string, 可选)：YApi 项目 Token；不传则使用环境变量 YAPI_TOKEN。
+  - project_key (string, 可选)：项目别名，从 YAPI_TOKENS 映射中取 Token。
   - response_format ('markdown' | 'json')：输出格式（默认：'markdown'）。
 
 返回：
@@ -92,7 +108,7 @@ server.registerTool(
   },
   async (params: GetProjectInput) => {
     try {
-      const token = resolveToken(params.token);
+      const token = resolveToken(params.token, params.project_key);
       const data = await makeYapiRequest<YapiProject>(
         "/api/project/get",
         {},
@@ -119,6 +135,7 @@ server.registerTool(
 参数：
   - project_id (number)：YApi 项目 ID。
   - token (string, 可选)：YApi 项目 Token；不传则使用环境变量 YAPI_TOKEN。
+  - project_key (string, 可选)：项目别名，从 YAPI_TOKENS 映射中取 Token。
   - response_format ('markdown' | 'json')：输出格式（默认：'markdown'）。
 
 返回：
@@ -136,7 +153,7 @@ server.registerTool(
   },
   async (params: ListCategoriesInput) => {
     try {
-      const token = resolveToken(params.token);
+      const token = resolveToken(params.token, params.project_key);
       const data = await makeYapiRequest<YapiCategory[]>(
         "/api/interface/getCatMenu",
         { project_id: params.project_id },
@@ -165,6 +182,7 @@ server.registerTool(
   - page (number)：页码，从 1 开始（默认：1）。
   - limit (number)：每页数量（默认：20，最大：200）。
   - token (string, 可选)：YApi 项目 Token；不传则使用环境变量 YAPI_TOKEN。
+  - project_key (string, 可选)：项目别名，从 YAPI_TOKENS 映射中取 Token。
   - response_format ('markdown' | 'json')：输出格式（默认：'markdown'）。
 
 返回：
@@ -182,7 +200,7 @@ server.registerTool(
   },
   async (params: ListInterfacesByCategoryInput) => {
     try {
-      const token = resolveToken(params.token);
+      const token = resolveToken(params.token, params.project_key);
       const data = await makeYapiRequest<YapiListCatResponse>(
         "/api/interface/list_cat",
         { catid: params.catid, page: params.page, limit: params.limit },
@@ -227,6 +245,7 @@ server.registerTool(
 参数：
   - id (number)：接口 ID。
   - token (string, 可选)：YApi 项目 Token；不传则使用环境变量 YAPI_TOKEN。
+  - project_key (string, 可选)：项目别名，从 YAPI_TOKENS 映射中取 Token。
   - response_format ('markdown' | 'json')：输出格式（默认：'markdown'）。
 
 返回：
@@ -244,7 +263,7 @@ server.registerTool(
   },
   async (params: GetInterfaceInput) => {
     try {
-      const token = resolveToken(params.token);
+      const token = resolveToken(params.token, params.project_key);
       const data = await makeYapiRequest<YapiInterfaceDetail>(
         "/api/interface/get",
         { id: params.id },

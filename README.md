@@ -18,6 +18,17 @@ npm install
 
 - `YAPI_BASE_URL` (required): e.g. `https://yapi.example.com`
 - `YAPI_TOKEN` (optional): default token used when tool input omits `token`
+- `YAPI_TOKENS` (optional): multiple project tokens mapping. Supports JSON or `key=token` pairs.
+
+Examples:
+
+```
+YAPI_TOKENS='{"projectA":"tokenA","projectB":"tokenB"}'
+```
+
+```
+YAPI_TOKENS='projectA=tokenA,projectB=tokenB'
+```
 
 ## Build and Run
 

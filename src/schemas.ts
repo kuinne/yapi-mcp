@@ -13,6 +13,13 @@ export const TokenSchema = z
   .optional()
   .describe("YApi 项目 Token；不传则使用环境变量 YAPI_TOKEN。");
 
+export const ProjectKeySchema = z
+  .string()
+  .min(1, "项目别名不能为空")
+  .max(100, "项目别名不能超过 100 个字符")
+  .optional()
+  .describe("项目别名，对应环境变量 YAPI_TOKENS 中的映射键。");
+
 export const ProjectIdSchema = z
   .number()
   .int()
@@ -51,6 +58,7 @@ export const PaginationSchema = z
 
 export const BaseSchema = z
   .object({
+    project_key: ProjectKeySchema,
     token: TokenSchema,
     response_format: ResponseFormatSchema
   })
