@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "yapi": {
+      "command": "/Users/kuinne/.nvm/versions/node/v22.14.0/bin/node",
+      "args": ["/Users/kuinne/Desktop/mcp/dist/index.js"],
+      "env": {
+        "YAPI_BASE_URL": "http://localhost:40001",
+        "YAPI_TOKEN": "10977d0904a98db3d10b21134da9a01589e09fc8d9bb3470f4561e5cf00a9ece"
+      }
+    }
+  }
+}
